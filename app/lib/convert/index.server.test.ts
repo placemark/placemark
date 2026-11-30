@@ -168,6 +168,41 @@ describe("convert", () => {
     expect(FlatGeobuf).toBeTruthy();
   });
 
+  it("FlatGeobuf keeps properties the first feature lacks", async () => {
+    const point = { type: "Point" as const, coordinates: [1, 2] };
+    const { blob } = (
+      await FlatGeobuf.back(
+        {
+          geojson: {
+            type: "FeatureCollection",
+            features: [
+              { type: "Feature", geometry: point, properties: {} },
+              {
+                type: "Feature",
+                geometry: point,
+                properties: { name: "Station" },
+              },
+            ],
+          },
+        },
+        { type: FlatGeobuf.id, folderId: null },
+      )
+    ).unsafeCoerce();
+    const res = (
+      await FlatGeobuf.forwardBinary(new Uint8Array(await blob.arrayBuffer()), {
+        ...DEFAULT_IMPORT_OPTIONS,
+        type: FlatGeobuf.id,
+      })
+    ).unsafeCoerce();
+    const names =
+      res.type === "geojson"
+        ? res.geojson.features.map(
+            (feature) => feature.properties?.name ?? null,
+          )
+        : [];
+    expect(names).toEqual([null, "Station"]);
+  });
+
   test("adjustForFgb", () => {
     expect(
       adjustForFgb({

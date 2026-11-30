@@ -13,7 +13,9 @@ import { type ConvertResult, okResult } from "./utils";
  * The FlatGeobuf format doesn’t support null geometries.
  * This removes them.
  *
- * This also serializes any complex properties
+ * This also serializes any complex properties, and gives every feature
+ * every property key: flatgeobuf takes its columns from the first
+ * feature alone and drops the keys it lacks.
  */
 export function adjustForFgb(
   geojson: FeatureCollection,
@@ -40,6 +42,18 @@ export function adjustForFgb(
           )
         : null,
     });
+  }
+
+  const keys = new Set(
+    features.flatMap((f) => Object.keys(f.properties ?? {})),
+  );
+  if (keys.size > 0) {
+    for (const feature of features) {
+      const properties = feature.properties ?? {};
+      feature.properties = Object.fromEntries(
+        [...keys].map((key) => [key, properties[key] ?? null]),
+      );
+    }
   }
 
   return {
