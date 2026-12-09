@@ -19,6 +19,7 @@ import { EXIF } from "./exif";
 import { FlatGeobuf } from "./flatgeobuf";
 import { GeoJSON } from "./geojson";
 import { GeoJSONL } from "./geojsonl";
+import { GeoPackage } from "./geopackage";
 import { GeoTIFF } from "./geotiff";
 import { GPX } from "./gpx";
 import { GTFS } from "./gtfs";
@@ -216,6 +217,7 @@ export interface FileType {
     | "coordinate-string"
     | "xls"
     | "flatgeobuf"
+    | "geopackage"
     | "osm";
   readonly label: string | string[];
   readonly extensions: string[];
@@ -259,6 +261,7 @@ export const FILE_TYPES = [
   BBOX,
   Shapefile,
   FlatGeobuf,
+  GeoPackage,
   CoordinateString,
   OSM,
 ] as const;

@@ -61,7 +61,7 @@
 ### Formats
 
 - ~~KMZ~~
-- Geopackage
+- ~~Geopackage~~
 - ~~Shapefile~~
 - S2 IDs
 - ~~Flatgeobuf~~

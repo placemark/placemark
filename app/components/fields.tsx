@@ -16,6 +16,7 @@ const FILE_TYPE_DOCS: Record<string, string> = {
   flatgeobuf: "formats/flatgeobuf/",
   geojson: "formats/geojson/",
   geojsonl: "formats/geojsonl/",
+  geopackage: "formats/geopackage/",
   geotiff: "formats/geotiff/",
   gpx: "guides/gpx/",
   gtfs: "formats/gtfs/",
