@@ -212,7 +212,7 @@ function StructuredHeaders({ columns }: { columns: Columns }) {
           <br />
           Geocoded files are limited to {MAX_GEOCODER_ROWS} rows. See{" "}
           <a
-            href="https://www.placemark.io/documentation/importing-addresses"
+            href="https://placemark.github.io/docs/guides/importing-addresses/"
             target="_blank"
             className={styledInlineA}
             rel="noreferrer"
@@ -271,7 +271,7 @@ function HeaderSelectionsAddresses({
             <br />
             Geocoded files are limited to {MAX_GEOCODER_ROWS} rows. See{" "}
             <a
-              href="https://www.placemark.io/documentation/importing-addresses"
+              href="https://placemark.github.io/docs/guides/importing-addresses/"
               target="_blank"
               className={styledInlineA}
               rel="noreferrer"
@@ -313,7 +313,7 @@ function JoinSettings({ columns }: { columns: Columns }) {
           code.
           <br />
           <a
-            href="https://www.placemark.io/documentation/joining-data"
+            href="https://placemark.github.io/docs/guides/joining-data/"
             className="underline"
             rel="noreferrer"
             target="_blank"
