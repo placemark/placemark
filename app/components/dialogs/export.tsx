@@ -163,7 +163,7 @@ export function GeoJSONOptions() {
                 target="_blank"
                 className="underline"
                 rel="noreferrer"
-                href="https://www.placemark.io/documentation/winding-order"
+                href="https://placemark.github.io/docs/guides/winding-order/"
               >
                 <QuestionMarkCircledIcon className="mr-1 inline-block" />
                 Winding order documentation

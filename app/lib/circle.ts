@@ -1,3 +1,4 @@
+import { WGS84_SEMI_MAJOR_AXIS } from "app/lib/constants";
 import type { Polygon } from "geojson";
 import clamp from "lodash/clamp";
 import { CIRCLE_TYPE } from "state/mode";
@@ -7,7 +8,6 @@ import { z } from "zod";
 const D2R = Math.PI / 180;
 const MAXEXTENT = 20037508.342789244;
 const R2D = 180 / Math.PI;
-const A = 6378137.0;
 
 const CircleProp = z
   .object({
@@ -38,9 +38,10 @@ function toMercator(position: Pos2): Pos2 {
     Math.abs(longitude) <= 180 ? longitude : longitude - sign(longitude) * 360;
 
   return [
-    clamp(A * adjusted * D2R, -MAXEXTENT, MAXEXTENT),
+    clamp(WGS84_SEMI_MAJOR_AXIS * adjusted * D2R, -MAXEXTENT, MAXEXTENT),
     clamp(
-      A * Math.log(Math.tan(Math.PI * 0.25 + 0.5 * latitude * D2R)),
+      WGS84_SEMI_MAJOR_AXIS *
+        Math.log(Math.tan(Math.PI * 0.25 + 0.5 * latitude * D2R)),
       -MAXEXTENT,
       MAXEXTENT,
     ),
@@ -53,8 +54,10 @@ function toMercator(position: Pos2): Pos2 {
  */
 function toLonLat(xy: Pos2): Pos2 {
   return [
-    (xy[0] * R2D) / A,
-    (Math.PI * 0.5 - 2.0 * Math.atan(Math.exp(-xy[1] / A))) * R2D,
+    (xy[0] * R2D) / WGS84_SEMI_MAJOR_AXIS,
+    (Math.PI * 0.5 -
+      2.0 * Math.atan(Math.exp(-xy[1] / WGS84_SEMI_MAJOR_AXIS))) *
+      R2D,
   ];
 }
 

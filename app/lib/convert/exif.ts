@@ -9,6 +9,7 @@ class CEXIF implements FileType {
   id = "exif" as const;
   label = "EXIF (JPEG)";
   extensions = [".jpg", ".jpeg"];
+  docs = "formats/exif/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

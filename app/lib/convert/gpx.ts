@@ -9,6 +9,7 @@ class CGPX implements FileType {
   id = "gpx" as const;
   label = "GPX";
   extensions = [".gpx"];
+  docs = "guides/gpx/";
   mimes = [] as string[];
   filenames = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {
