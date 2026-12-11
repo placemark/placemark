@@ -223,6 +223,11 @@ export interface FileType {
   readonly extensions: string[];
   readonly mimes: string[];
   readonly filenames: string[];
+  /**
+   * Path of the page on the documentation site that
+   * describes this file type.
+   */
+  readonly docs: string;
   forwardBinary?: (
     file: Uint8Array,
     options: ImportOptions,

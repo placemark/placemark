@@ -1,39 +1,10 @@
 import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
-import { FILE_TYPES } from "app/lib/convert";
+import { FILE_TYPES, type FileType, findType } from "app/lib/convert";
 import { ErrorMessage, Field, useField } from "formik";
 import { styledSelect } from "./elements";
 import { InlineError } from "./inline_error";
 
 const DOCS_URL = "https://placemark.github.io/docs/";
-
-/**
- * Pages of the documentation site that describe a file type.
- * Types without a page link to the guide on importing.
- */
-const FILE_TYPE_DOCS: Record<string, string> = {
-  csv: "formats/csv/",
-  exif: "formats/exif/",
-  flatgeobuf: "formats/flatgeobuf/",
-  geojson: "formats/geojson/",
-  geojsonl: "formats/geojsonl/",
-  geopackage: "formats/geopackage/",
-  geotiff: "formats/geotiff/",
-  gpx: "guides/gpx/",
-  gtfs: "formats/gtfs/",
-  kml: "formats/kml/",
-  kmz: "formats/kmz/",
-  osm: "formats/osm/",
-  polyline: "formats/polyline/",
-  shapefile: "formats/shapefile/",
-  tcx: "formats/tcx/",
-  topojson: "formats/topojson/",
-  wkt: "formats/wkt/",
-  xls: "formats/excel/",
-};
-
-function fileTypeDocsUrl(type: string) {
-  return DOCS_URL + (FILE_TYPE_DOCS[type] ?? "guides/importing/");
-}
 
 interface SelectFileTypeProps {
   exportable?: boolean;
@@ -80,7 +51,7 @@ export function SelectFileType({
   textOnly = false,
 }: SelectFileTypeProps) {
   const name = "type";
-  const [{ value }] = useField<string>(name);
+  const [{ value }] = useField<FileType["id"]>(name);
 
   return (
     <>
@@ -91,7 +62,7 @@ export function SelectFileType({
             target="_blank"
             className="focus:underline hover:underline"
             rel="noreferrer"
-            href={fileTypeDocsUrl(value)}
+            href={DOCS_URL + findType(value).docs}
           >
             <QuestionMarkCircledIcon className="mr-1 inline-block" />
             Help

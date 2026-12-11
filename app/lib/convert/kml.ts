@@ -10,6 +10,7 @@ class CKML implements FileType {
   id = "kml" as const;
   label = "KML";
   extensions = [".kml"];
+  docs = "formats/kml/";
   filenames = [] as string[];
   mimes = ["application/vnd.google-earth.kml+xml"];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

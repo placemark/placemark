@@ -8,6 +8,7 @@ class CGeoTIFF implements FileType {
   id = "geotiff" as const;
   label = "GeoTIFF";
   extensions = [".tif", ".tiff"];
+  docs = "formats/geotiff/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options?: ImportOptions) {

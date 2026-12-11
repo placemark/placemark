@@ -11,6 +11,7 @@ class CTopoJSON implements FileType {
   id = "topojson" as const;
   label = "TopoJSON";
   extensions = [".topojson", ".json"];
+  docs = "formats/topojson/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

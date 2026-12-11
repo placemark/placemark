@@ -173,6 +173,7 @@ class CShapefile implements FileType {
   id = "shapefile" as const;
   label = ["ESRI Shapefile"];
   extensions = [".zip"];
+  docs = "formats/shapefile/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardLoose(file: ShapefileGroup, _options?: ImportOptions) {

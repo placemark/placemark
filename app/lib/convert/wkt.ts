@@ -11,6 +11,7 @@ class CWKT implements FileType {
   id = "wkt" as const;
   label = "WKT";
   extensions = [] as string[];
+  docs = "formats/wkt/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array) {

@@ -359,6 +359,7 @@ class CGeoPackage implements FileType {
   id = "geopackage" as const;
   label = "GeoPackage";
   extensions = [".gpkg"];
+  docs = "formats/geopackage/";
   filenames = [] as string[];
   mimes = ["application/geopackage+sqlite3"];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

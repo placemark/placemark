@@ -15,6 +15,7 @@ class CCSV implements FileType {
   id = "csv" as const;
   label = "CSV";
   extensions = [".csv", ".tsv"];
+  docs = "formats/csv/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(
