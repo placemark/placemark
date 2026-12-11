@@ -13,7 +13,7 @@ import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 import { dataAtom } from "state/jotai";
 import type { JsonObject } from "type-fest";
-import type { WorkBook } from "xlsx";
+import type * as XLSX from "xlsx";
 import {
   FieldCheckbox,
   StyledLabelSpan,
@@ -454,11 +454,11 @@ function XlsOptionsFormInner({
   geocoder = false,
   xlsx,
 }: XlsOptionsFormProps & {
-  xlsx: typeof import("xlsx");
+  xlsx: typeof XLSX;
 }) {
   const { values, setFieldValue } = useFormikContext<ImportOptions>();
   const [columns, setColumns] = useState<Columns>([]);
-  const [doc, setDoc] = useState<WorkBook | null>(null);
+  const [doc, setDoc] = useState<XLSX.WorkBook | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const {

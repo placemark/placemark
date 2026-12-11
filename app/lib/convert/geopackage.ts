@@ -2,6 +2,7 @@ import type { Folder, Root } from "@tmcw/togeojson";
 import { WGS84_SEMI_MAJOR_AXIS } from "app/lib/constants";
 import { ConvertError } from "app/lib/errors";
 import { pluralize } from "app/lib/utils";
+import type proj4 from "proj4";
 import { EitherAsync } from "purify-ts/EitherAsync";
 import type { Database, SqlJsStatic, SqlValue } from "sql.js";
 import type { Feature, Geometry, Position } from "types";
@@ -9,7 +10,7 @@ import type { FileType, ImportOptions } from ".";
 import { wkbToGeometry } from "./local/wkb";
 import type { ConvertResult } from "./utils";
 
-type Proj4 = typeof import("proj4");
+type Proj4 = typeof proj4;
 type Transform = (position: Position) => Position;
 
 interface LayerInfo {
