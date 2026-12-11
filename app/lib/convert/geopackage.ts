@@ -1,4 +1,5 @@
 import type { Folder, Root } from "@tmcw/togeojson";
+import { WGS84_SEMI_MAJOR_AXIS } from "app/lib/constants";
 import { ConvertError } from "app/lib/errors";
 import { pluralize } from "app/lib/utils";
 import { EitherAsync } from "purify-ts/EitherAsync";
@@ -96,7 +97,6 @@ function mapPositions(geometry: Geometry, fn: Transform): Geometry {
  * few hundred meters.
  */
 const PJD_NODATUM = 5;
-const WGS84_SEMI_MAJOR_AXIS = 6378137;
 
 /**
  * Build a transform to WGS84 from the CRS definition stored
