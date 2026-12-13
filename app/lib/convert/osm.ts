@@ -8,6 +8,7 @@ class COSM implements FileType {
   id = "osm" as const;
   label = "OpenStreetMap XML";
   extensions = [".osm", ".xml"];
+  docs = "formats/osm/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardString(text: string) {

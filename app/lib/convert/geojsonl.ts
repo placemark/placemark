@@ -12,6 +12,7 @@ class CGeoJSONL implements FileType {
   id = "geojsonl" as const;
   label = "GeoJSONL (newline-delimited GeoJSON)";
   extensions = [".geojsonl", ".geojsons", ".ld"];
+  docs = "formats/geojsonl/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardString(text: string) {

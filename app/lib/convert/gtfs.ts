@@ -9,6 +9,7 @@ class CGTFS implements FileType {
   label = "GTFS shapes.txt";
   filenames = ["shapes.txt"];
   extensions = [] as string[];
+  docs = "formats/gtfs/";
   mimes = [] as string[];
   forwardBinary(file: Uint8Array) {
     return readAsText(file).chain((text) => {

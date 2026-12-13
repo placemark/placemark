@@ -12,6 +12,7 @@ class CBBOX implements FileType {
   id = "bbox" as const;
   label = "BBOX";
   extensions = [] as string[];
+  docs = "guides/importing/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardString(text: string, _options?: ImportOptions) {

@@ -151,6 +151,8 @@ export const GROUPED_UNIT_OPTIONS = {
 
 export const MB_TO_BYTES = 1_000_000;
 
+export const WGS84_SEMI_MAJOR_AXIS = 6_378_137; // in meters
+
 export const geometryTypes: GeometryTypeList = [
   "Point",
   "MultiPoint",

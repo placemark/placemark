@@ -1,8 +1,10 @@
 import { QuestionMarkCircledIcon } from "@radix-ui/react-icons";
-import { FILE_TYPES } from "app/lib/convert";
-import { ErrorMessage, Field } from "formik";
+import { FILE_TYPES, type FileType, findType } from "app/lib/convert";
+import { ErrorMessage, Field, useField } from "formik";
 import { styledSelect } from "./elements";
 import { InlineError } from "./inline_error";
+
+const DOCS_URL = "https://placemark.github.io/docs/";
 
 interface SelectFileTypeProps {
   exportable?: boolean;
@@ -49,6 +51,7 @@ export function SelectFileType({
   textOnly = false,
 }: SelectFileTypeProps) {
   const name = "type";
+  const [{ value }] = useField<FileType["id"]>(name);
 
   return (
     <>
@@ -59,7 +62,7 @@ export function SelectFileType({
             target="_blank"
             className="focus:underline hover:underline"
             rel="noreferrer"
-            href="https://www.placemark.io/documentation-index"
+            href={DOCS_URL + findType(value).docs}
           >
             <QuestionMarkCircledIcon className="mr-1 inline-block" />
             Help

@@ -9,6 +9,7 @@ class CPolyline implements FileType {
   id = "polyline" as const;
   label = "Google encoded polyline";
   extensions = [] as string[];
+  docs = "formats/polyline/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

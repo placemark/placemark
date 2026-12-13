@@ -12,6 +12,7 @@ class CKMZ implements FileType {
   id = "kmz" as const;
   label = "KMZ";
   extensions = [".kmz"];
+  docs = "formats/kmz/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

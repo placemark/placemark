@@ -9,6 +9,7 @@ class CTCX implements FileType {
   id = "tcx" as const;
   label = "TCX";
   extensions = [".tcx"];
+  docs = "formats/tcx/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array) {

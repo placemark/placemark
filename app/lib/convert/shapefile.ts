@@ -1,3 +1,4 @@
+import { WGS84_SEMI_MAJOR_AXIS } from "app/lib/constants";
 import type { ConvertError } from "app/lib/errors";
 import { type PlacemarkError, parseOrError } from "app/lib/errors";
 import type { AsyncZippable } from "fflate";
@@ -42,7 +43,7 @@ const EPSG_4236 = {
     },
     a: {
       used: true,
-      param: "6378137.0",
+      param: String(WGS84_SEMI_MAJOR_AXIS),
     },
     rf: {
       used: true,
@@ -61,8 +62,8 @@ const EPSG_4236 = {
   datum_params: [0, 0, 0, 0, 0, 0, 0],
   datum_type: 1,
   es: 0.0066943799901413165,
-  a: 6378137,
-  a_orig: 6378137,
+  a: WGS84_SEMI_MAJOR_AXIS,
+  a_orig: WGS84_SEMI_MAJOR_AXIS,
   es_orig: 0.0066943799901413165,
   e: 0.08181919084262149,
   ra: 1.567855942887398e-7,
@@ -173,6 +174,7 @@ class CShapefile implements FileType {
   id = "shapefile" as const;
   label = ["ESRI Shapefile"];
   extensions = [".zip"];
+  docs = "formats/shapefile/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardLoose(file: ShapefileGroup, _options?: ImportOptions) {

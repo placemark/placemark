@@ -52,6 +52,7 @@ class CFlatGeobuf implements FileType {
   id = "flatgeobuf" as const;
   label = "FlatGeobuf";
   extensions = [".fgb"];
+  docs = "formats/flatgeobuf/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, _options: ImportOptions) {

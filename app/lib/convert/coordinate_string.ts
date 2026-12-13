@@ -11,6 +11,7 @@ class CCoordinateString implements FileType {
   id = "coordinate-string" as const;
   label = "Coordinate string";
   extensions = [] as string[];
+  docs = "guides/importing/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardString(text: string, options: ImportOptions) {

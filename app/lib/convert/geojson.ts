@@ -13,6 +13,7 @@ class CGeoJSON implements FileType {
   id = "geojson" as const;
   label = "GeoJSON";
   extensions = [".geojson", ".json"];
+  docs = "formats/geojson/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, options?: ImportOptions) {

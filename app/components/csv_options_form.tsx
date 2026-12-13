@@ -13,7 +13,7 @@ import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 import { dataAtom } from "state/jotai";
 import type { JsonObject } from "type-fest";
-import type { WorkBook } from "xlsx";
+import type * as XLSX from "xlsx";
 import {
   FieldCheckbox,
   StyledLabelSpan,
@@ -212,7 +212,7 @@ function StructuredHeaders({ columns }: { columns: Columns }) {
           <br />
           Geocoded files are limited to {MAX_GEOCODER_ROWS} rows. See{" "}
           <a
-            href="https://www.placemark.io/documentation/importing-addresses"
+            href="https://placemark.github.io/docs/guides/importing-addresses/"
             target="_blank"
             className={styledInlineA}
             rel="noreferrer"
@@ -271,7 +271,7 @@ function HeaderSelectionsAddresses({
             <br />
             Geocoded files are limited to {MAX_GEOCODER_ROWS} rows. See{" "}
             <a
-              href="https://www.placemark.io/documentation/importing-addresses"
+              href="https://placemark.github.io/docs/guides/importing-addresses/"
               target="_blank"
               className={styledInlineA}
               rel="noreferrer"
@@ -313,7 +313,7 @@ function JoinSettings({ columns }: { columns: Columns }) {
           code.
           <br />
           <a
-            href="https://www.placemark.io/documentation/joining-data"
+            href="https://placemark.github.io/docs/guides/joining-data/"
             className="underline"
             rel="noreferrer"
             target="_blank"
@@ -454,11 +454,11 @@ function XlsOptionsFormInner({
   geocoder = false,
   xlsx,
 }: XlsOptionsFormProps & {
-  xlsx: typeof import("xlsx");
+  xlsx: typeof XLSX;
 }) {
   const { values, setFieldValue } = useFormikContext<ImportOptions>();
   const [columns, setColumns] = useState<Columns>([]);
-  const [doc, setDoc] = useState<WorkBook | null>(null);
+  const [doc, setDoc] = useState<XLSX.WorkBook | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const {

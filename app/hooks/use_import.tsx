@@ -91,11 +91,21 @@ function resultToTransact({
       };
     }
     case "root": {
-      // In the (rare) case in which someone imported
-      // something with a root, then import it in its original
-      // structure.
-      const flat = flattenRoot(result.root, [], [], null);
-      return flat;
+      // Formats with folders (KML, TopoJSON, GeoPackage) keep their
+      // structure, nested in the folder of the file like any
+      // other import, so it stays clear which file they came from.
+      const flat = flattenRoot(
+        result.root,
+        [],
+        [],
+        existingFolderId || folderId,
+      );
+      return {
+        ...flat,
+        note: `Imported ${file?.name ? file.name : "a file"}`,
+        track,
+        putFolders: [...putFolders, ...flat.putFolders],
+      };
     }
   }
 }

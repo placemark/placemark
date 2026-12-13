@@ -7,6 +7,7 @@ class CXLS implements FileType {
   id = "xls" as const;
   label = "Excel (.xls, .xlsx)";
   extensions = [".xls", ".xlsx"];
+  docs = "formats/excel/";
   filenames = [] as string[];
   mimes = [] as string[];
   forwardBinary(file: Uint8Array, options: ImportOptions) {
