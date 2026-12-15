@@ -7,7 +7,14 @@ import type { StoredState } from "@atcute/oauth-node-client";
 import type { Env } from "./env";
 import { makeKVStore } from "./kv_store";
 import { buildOAuthClient } from "./oauth";
-import { parseOrigin, popupResultResponse, resolveReturnToOrigin } from "./oauth_popup";
+import { popupResultResponse, resolveReturnToOrigin } from "./oauth_popup";
+import {
+  allowedOrigin,
+  allowedRequestOrigin,
+  corsHeaders,
+  parseAllowedOrigins,
+  withCors,
+} from "./allowed_origins";
 import { makeSessionLayer } from "./auth_middleware";
 import { MapHandlersLive } from "./handlers";
 import { handlePublicMap } from "./public_map";
@@ -28,51 +35,35 @@ function baseUrlFor(request: Request): string {
   return `${proto}://${url.host}`;
 }
 
-function corsHeaders(request: Request): Record<string, string> {
-  const origin = request.headers.get("origin");
-  if (!origin) return {};
-  return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Credentials": "true",
-    Vary: "Origin",
-  };
-}
-
-function withCors(request: Request, response: Response): Response {
-  const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(corsHeaders(request))) {
-    headers.set(name, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
 async function handleClientMetadata(request: Request, env: Env): Promise<Response> {
   const oauth = buildOAuthClient(env, baseUrlFor(request));
   return Response.json(oauth.metadata);
 }
 
-async function handleLogin(request: Request, env: Env): Promise<Response> {
+async function handleLogin(
+  request: Request,
+  env: Env,
+  allowed: ReadonlySet<string>,
+): Promise<Response> {
+  // Reachable by a cross-site form POST, and a login it completes decides
+  // which DID `pm_session` names -- so refuse before `oauth.authorize`, and
+  // no state is stored for a callback to land on.
+  const frontendOrigin = allowedRequestOrigin(request, allowed);
+  if (!frontendOrigin) {
+    return new Response("origin not allowed", { status: 403 });
+  }
+
   const form = await request.formData();
   const handle = form.get("handle");
   if (typeof handle !== "string" || !isActorIdentifier(handle)) {
     return new Response("missing or invalid 'handle' field", { status: 400 });
   }
 
-  // The popup reports its outcome back to this origin via postMessage.
-  const origin = request.headers.get("origin");
-  const frontendOrigin = origin ? parseOrigin(origin) : null;
-  if (!frontendOrigin) {
-    return new Response("missing or invalid 'Origin' header", { status: 400 });
-  }
-
   try {
     const oauth = buildOAuthClient(env, baseUrlFor(request));
     const { url } = await oauth.authorize({
       target: { type: "account", identifier: handle },
+      // The origin the callback page postMessages its outcome to.
       state: { returnTo: frontendOrigin },
     });
     return Response.redirect(url.toString(), 302);
@@ -82,27 +73,37 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
 }
 
 // Read before oauth.callback runs, which deletes the stored state immediately.
-async function pendingReturnToOrigin(env: Env, stateId: string | null): Promise<string | null> {
+async function pendingReturnToOrigin(
+  env: Env,
+  stateId: string | null,
+  allowed: ReadonlySet<string>,
+): Promise<string | null> {
   if (!stateId) {
     return null;
   }
   const states = makeKVStore<StoredState>(env.OAUTH_STATE_KV);
   try {
     const stored = await states.get(stateId);
-    return stored ? resolveReturnToOrigin(stored.userState) : null;
+    // Re-checked, not trusted because handleLogin stored it: an origin can be
+    // dropped from config while its state is still live in KV.
+    return stored ? allowedOrigin(resolveReturnToOrigin(stored.userState), allowed) : null;
   } catch {
     return null;
   }
 }
 
-async function handleCallback(request: Request, env: Env): Promise<Response> {
+async function handleCallback(
+  request: Request,
+  env: Env,
+  allowed: ReadonlySet<string>,
+): Promise<Response> {
   const url = new URL(request.url);
-  const pendingOrigin = await pendingReturnToOrigin(env, url.searchParams.get("state"));
+  const pendingOrigin = await pendingReturnToOrigin(env, url.searchParams.get("state"), allowed);
 
   try {
     const oauth = buildOAuthClient(env, baseUrlFor(request));
     const { session, state } = await oauth.callback(url.searchParams);
-    const frontendOrigin = resolveReturnToOrigin(state) ?? pendingOrigin;
+    const frontendOrigin = allowedOrigin(resolveReturnToOrigin(state), allowed) ?? pendingOrigin;
     if (!frontendOrigin) {
       return new Response("sign-in failed: missing return origin", { status: 400 });
     }
@@ -148,7 +149,11 @@ async function handleLogout(request: Request, env: Env): Promise<Response> {
   });
 }
 
-async function handleRpc(request: Request, env: Env): Promise<Response> {
+async function handleRpc(
+  request: Request,
+  env: Env,
+  allowed: ReadonlySet<string>,
+): Promise<Response> {
   const oauth = buildOAuthClient(env, baseUrlFor(request));
 
   // makeSessionLayer is the only supplier of CurrentSession/AtprotoRepo in
@@ -173,11 +178,12 @@ async function handleRpc(request: Request, env: Env): Promise<Response> {
   );
 
   const response = await Effect.runPromise(program);
-  return withCors(request, HttpServerResponse.toWeb(response));
+  return withCors(request, HttpServerResponse.toWeb(response), allowed);
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const allowed = parseAllowedOrigins(env.ALLOWED_ORIGINS);
     const url = new URL(request.url);
     // effect/rpc's client POSTs to ".../rpc/" (trailing slash), not ".../rpc".
     const isRpcPath = url.pathname === "/rpc" || url.pathname === "/rpc/";
@@ -186,36 +192,35 @@ export default {
       return handleClientMetadata(request, env);
     }
     if (request.method === "POST" && url.pathname === "/oauth/login") {
-      return handleLogin(request, env);
+      return handleLogin(request, env, allowed);
     }
     if (request.method === "GET" && url.pathname === "/oauth/callback") {
-      return handleCallback(request, env);
+      return handleCallback(request, env, allowed);
     }
     if (request.method === "POST" && url.pathname === "/oauth/logout") {
-      return withCors(request, await handleLogout(request, env));
+      return withCors(request, await handleLogout(request, env), allowed);
     }
     if (request.method === "OPTIONS" && isRpcPath) {
-      // Echo the requested headers rather than a fixed allow-list.
-      const requestedHeaders = request.headers.get("access-control-request-headers");
       return new Response(null, {
         status: 204,
         headers: {
-          ...corsHeaders(request),
+          ...corsHeaders(request, allowed),
           "Access-Control-Allow-Methods": "POST",
-          "Access-Control-Allow-Headers": requestedHeaders ?? "content-type",
+          // Fixed: the RPC client sends JSON and nothing else.
+          "Access-Control-Allow-Headers": "content-type",
           "Access-Control-Max-Age": "86400",
         },
       });
     }
     if (request.method === "POST" && isRpcPath) {
-      return handleRpc(request, env);
+      return handleRpc(request, env, allowed);
     }
     if (request.method === "GET" && url.pathname === "/public/map") {
       // No session required: share links are readable by anyone, like the
       // atproto records they point at. CORS so the app can fetch it.
-      return withCors(request, await handlePublicMap(request));
+      return withCors(request, await handlePublicMap(request), allowed);
     }
 
-    return new Response("not found", { status: 404, headers: corsHeaders(request) });
+    return new Response("not found", { status: 404, headers: corsHeaders(request, allowed) });
   },
 };

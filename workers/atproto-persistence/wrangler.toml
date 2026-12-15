@@ -1,3 +1,6 @@
+# Set out of band (see README "Deploy"): OAUTH_SIGNING_KEY, COOKIE_SECRET,
+# ALLOWED_ORIGINS. The last is not a [vars] entry on purpose -- it differs per
+# deployment, and dev origins baked in here would be trusted in production.
 name = "atproto-persistence"
 main = "src/index.ts"
 compatibility_date = "2026-09-01"

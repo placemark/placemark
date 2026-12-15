@@ -1,20 +1,5 @@
 import { expect, it } from "vitest";
-import { parseOrigin, popupResultResponse, resolveReturnToOrigin } from "./oauth_popup";
-
-it.for([
-  ["https://app.placemark.io", "https://app.placemark.io"],
-  ["https://app.placemark.io/some/path?q=1", "https://app.placemark.io"],
-  ["http://localhost:5173", "http://localhost:5173"],
-] as Array<[string, string]>)("parseOrigin canonicalizes %s", ([input, expected]) => {
-  expect(parseOrigin(input)).toBe(expected);
-});
-
-it.for(["null", "", "/", "javascript:alert(1)", "file:///etc/passwd"])(
-  "parseOrigin rejects %s",
-  (input) => {
-    expect(parseOrigin(input)).toBeNull();
-  },
-);
+import { popupResultResponse, resolveReturnToOrigin } from "./oauth_popup";
 
 it.for([
   ["reads the returnTo origin", { returnTo: "https://app.placemark.io" }, "https://app.placemark.io"],

@@ -17,7 +17,7 @@ GET /public/map?did=<did>&rkey=<rkey>
   → 400 invalid did/rkey, 404 no such record, 502 DID unresolvable / PDS unreachable
 ```
 
-The endpoint resolves the DID to its PDS (PLC directory / well-knowns / DoH — same resolver stack as the OAuth flow) and reuses `AtprotoRepo.getMap`, so shared loads and signed-in loads parse and validate records identically. Responses carry `Cache-Control: public, max-age=60` and the usual reflected-origin CORS headers.
+The endpoint resolves the DID to its PDS (PLC directory / well-knowns / DoH — same resolver stack as the OAuth flow) and reuses `AtprotoRepo.getMap`, so shared loads and signed-in loads parse and validate records identically. Responses carry `Cache-Control: public, max-age=60` and, for callers on an `ALLOWED_ORIGINS` origin, the usual CORS headers.
 
 Recipients who *are* signed in can keep a shared map via the ordinary "My maps → Save current map" flow, which writes a copy into their own repo.
 
@@ -37,6 +37,7 @@ pnpm install
 pnpm exec wrangler deploy
 pnpm exec wrangler secret put OAUTH_SIGNING_KEY
 pnpm exec wrangler secret put COOKIE_SECRET
+pnpm exec wrangler secret put ALLOWED_ORIGINS
 ```
 
 Generate the signing key once:
@@ -45,7 +46,19 @@ Generate the signing key once:
 node --input-type=module -e "import { generateClientAssertionKey } from '@atcute/oauth-crypto'; console.log(JSON.stringify(await generateClientAssertionKey('main', 'ES256')))"
 ```
 
-Point the frontend's `VITE_ATPROTO_PERSISTENCE_URL` at the deployed URL. The OAuth flow runs in a popup and reports back to whichever origin sent the `/oauth/login` request (via the `Origin` header, threaded through as OAuth state) — no separate return-URL configuration is needed.
+Point the frontend's `VITE_ATPROTO_PERSISTENCE_URL` at the deployed URL, and set `ALLOWED_ORIGINS` to the app origins allowed to use the worker, comma-separated:
+
+```
+https://app.example.com,https://staging.example.com
+```
+
+`ALLOWED_ORIGINS` is required — with it unset, every origin check fails closed: no CORS grant is issued and `/oauth/login` answers 403. It gates three things that otherwise take the caller's word for its own origin (see `src/allowed_origins.ts`):
+
+- the credentialed CORS grant on `/rpc`, `/oauth/logout` and `/public/map`
+- the return origin `/oauth/login` threads through as OAuth state, which is what decides whose session a cross-site login CSRF would establish — a third-party page can POST that form, and an attacker-controlled PDS can auto-approve and complete the callback, silently swapping `pm_session` to the attacker's DID so the victim's saves land in the attacker's repo
+- the `postMessage` targetOrigin the callback page reports its outcome to
+
+Entries must be origins (scheme + host + port; any path is trimmed). Only `https:` is accepted, except on loopback hosts (`localhost`, `127.0.0.1`, `[::1]`) for local dev. Matching is exact — there is no wildcard, so every app origin, including per-branch preview origins, has to be listed.
 
 ## Branch previews (CI)
 
@@ -75,7 +88,16 @@ Pushes to `main` deploy production via `.github/workflows/atproto-deploy.yml`.
 Notes:
 
 - Version previews inherit the worker-level secrets (`OAUTH_SIGNING_KEY`,
-  `COOKIE_SECRET`), so there is no per-branch secret setup.
+  `COOKIE_SECRET`, `ALLOWED_ORIGINS`), so there is no per-branch secret setup.
+- Because they inherit `ALLOWED_ORIGINS` and matching is exact, a branch
+  preview only accepts the app origins listed in production. A Pages branch
+  build on `*.pages.dev` is not one of them, so its sign-in is refused until
+  that origin is added. Note that the preview pairing is cross-site anyway
+  (the app on `pages.dev`, the worker on `workers.dev`, different registrable
+  domains), so the `SameSite=Lax` session cookie would not ride along on the
+  app's RPC calls even if the origin were allowed — making previews work
+  end to end needs `SameSite=None` on the cookie, which is only safe to adopt
+  *because* the allowlist now gates the credentialed CORS grant.
 - Preview versions bind the production KV namespaces. OAuth state and sessions
   are per-client (each preview URL is its own atproto OAuth client — metadata
   and redirect URIs are derived from the request host), so signing in on a
@@ -145,13 +167,18 @@ Open `https://dev-app.yourdomain.com`, not `localhost:5173`.
 
 - `OAUTH_SIGNING_KEY` — the JWK as **unquoted** JSON (wrangler's dotenv does not unescape quoted values)
 - `COOKIE_SECRET` — any long random string
+- `ALLOWED_ORIGINS` — the dev app origin, e.g. `https://dev-app.yourdomain.com` (or `http://localhost:5173` if you're not using the tunnel)
 
 Verify the worker side without a browser (this part doesn't depend on the cookie, a quick tunnel is fine just for this):
 
 ```
 cloudflared tunnel --url http://localhost:8799
 curl https://<worker-tunnel>/oauth/client-metadata.json
-curl -X POST https://<worker-tunnel>/oauth/login --data-urlencode "handle=your.handle.bsky.social"
+curl -X POST https://<worker-tunnel>/oauth/login \
+  -H "Origin: $YOUR_ALLOWED_ORIGIN" \
+  --data-urlencode "handle=your.handle.bsky.social"
 ```
+
+The `Origin` header is required and must be one of `ALLOWED_ORIGINS`; without it the route answers 403 before resolving anything.
 
 The second command returning a 302 to `https://bsky.social/oauth/authorize?...` means handle resolution and PAR completed end to end.
