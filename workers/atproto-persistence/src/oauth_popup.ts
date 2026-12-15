@@ -2,6 +2,8 @@
 // redirect anywhere visible -- it serves a page that posts the outcome to
 // the opener and closes itself.
 
+import { parseOrigin } from "./allowed_origins";
+
 type PopupPayload =
   | { type: "placemark-oauth-complete" }
   | { type: "placemark-oauth-error"; message: string };
@@ -10,20 +12,8 @@ function jsLiteral(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-export function parseOrigin(value: string): string | null {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return null;
-  }
-  return url.origin;
-}
-
 // Recovers the frontend origin handleLogin threaded through as state.returnTo.
+// Says only that it parses; callers must still check it against the allowlist.
 export function resolveReturnToOrigin(state: unknown): string | null {
   if (typeof state !== "object" || state === null || !("returnTo" in state)) {
     return null;
