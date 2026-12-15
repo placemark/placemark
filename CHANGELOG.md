@@ -1,5 +1,18 @@
 # @placemarkio/play
 
+## 0.6.0
+
+### Minor Changes
+
+- 6ff7885: Add GeoPackage (.gpkg) import
+- 616f20c: Add atproto persistence for maps
+
+### Patch Changes
+
+- 6ff7885: Fix links to the documentation site, and link the file format help to the page of the selected format
+- 616f20c: Switch from polygon-clipping to polystrata for intersection, difference, and union operations
+- 6ff7885: Put the folders of imported KML and TopoJSON files inside a folder named after the file
+
 ## 0.5.0
 
 ### Minor Changes
