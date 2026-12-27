@@ -7,10 +7,12 @@ import { read, utils } from "xlsx";
 import {
   castRowGeocode,
   castRowGeoJSON,
+  castRowH3,
   castRowLonLat,
   castRowPolyline,
   castRowWKT,
   castRowZip,
+  EnforcedH3Options,
   EnforcedLonLatOptions,
   EnforcedWKTOptions,
   EnforcedZipOptions,
@@ -51,6 +53,13 @@ export async function xlsxToGeoJSON(
           zipDb!,
           EnforcedZipOptions.parse(options),
         );
+        if (feature) {
+          features.push(feature);
+        }
+        break;
+      }
+      case "h3": {
+        const feature = await castRowH3(row, EnforcedH3Options.parse(options));
         if (feature) {
           features.push(feature);
         }
