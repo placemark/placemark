@@ -3,6 +3,24 @@ import { describe, expect, it } from "vitest";
 import { GeoJSONLToGeoJSON, GeoJSONToGeoJSONL } from "./geojsonl";
 
 describe("GeoJSONLToGeoJSON", () => {
+  it("reads record separators, CRLF and literal pipes without losing features", () => {
+    const [a, b] = twoPoints.features;
+    const first = { ...a, properties: { label: "A|B" } };
+    const input = `\u001e${JSON.stringify(first)}\r\n\u001e${JSON.stringify(b)}\n`;
+    expect(GeoJSONLToGeoJSON(input)).toEqualRight({
+      ...twoPoints,
+      features: [first, b],
+    });
+  });
+
+  it("keeps pipes inside properties of ordinary newline-delimited JSON", () => {
+    const feature = { ...twoPoints.features[0], properties: { label: "A|B" } };
+    expect(GeoJSONLToGeoJSON(JSON.stringify(feature))).toEqualRight({
+      ...twoPoints,
+      features: [feature],
+    });
+  });
+
   it("is symmetric", () => {
     expect(GeoJSONLToGeoJSON(GeoJSONToGeoJSONL(twoPoints))).toEqualRight(
       twoPoints,

@@ -17,7 +17,12 @@ export function GeoJSONLToGeoJSON(
   try {
     let features: Feature[] = [];
 
-    for (const line of geojsonl.split(/[\n|\r]+/)) {
+    // RFC 7464 sequences use a record separator before each JSON text.
+    const separator = geojsonl.trimStart().startsWith("\u001e")
+      ? "\u001e"
+      : /[\r\n]+/;
+    for (const line of geojsonl.split(separator)) {
+      if (!line.trim()) continue;
       parseOrError(line)
         .chain((value) => rough(value))
         .ifRight((result) => {
